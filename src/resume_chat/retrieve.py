@@ -1,3 +1,5 @@
+import bm25s
+import jieba
 import numpy as np
 from pydantic import BaseModel
 
@@ -38,10 +40,60 @@ def vector_search(
     return results
 
 
+def tokenize(text: str) -> list[str]:
+    return [w.strip() for w in jieba.lcut(text.lower()) if w.strip()]
+
+
+def bm25_search(
+    query: str,
+    chunks: list[Chunk],
+    top_k: int = 5,
+) -> list[SearchResult]:
+    query_tokens = tokenize(query)
+    if not chunks or not query_tokens:
+        return []
+
+    corpus_tokens = [tokenize(c.text) for c in chunks]
+    retriever = bm25s.BM25()
+    retriever.index(corpus_tokens)
+    indices, scores = retriever.retrieve([query_tokens], k=min(top_k, len(chunks)))
+
+    results: list[SearchResult] = []
+    for idx, score in zip(indices[0], scores[0]):
+        if score > 0:
+            results.append(SearchResult(chunk=chunks[int(idx)], score=float(score)))
+    return results
+
+
+def hybrid_search(
+    query: str,
+    chunks: list[Chunk],
+    doc_vecs: np.ndarray,
+    top_k: int = 5,
+    rrf_k: int = 60,
+) -> list[SearchResult]:
+    candidate_k = min(top_k * 2, len(chunks))
+    vec_results = vector_search(query, chunks, doc_vecs, top_k=candidate_k)
+    bm25_results = bm25_search(query, chunks, top_k=candidate_k)
+
+    rrf_scores: dict[int, float] = {}
+    chunk_by_id = {c.chunk_index: c for c in chunks}
+
+    for result_list in (vec_results, bm25_results):
+        for rank, item in enumerate(result_list, start=1):
+            cid = item.chunk.chunk_index
+            rrf_scores[cid] = rrf_scores.get(cid, 0.0) + 1.0 / (rrf_k + rank)
+
+    ranked = sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
+    return [SearchResult(chunk=chunk_by_id[cid], score=score) for cid, score in ranked]
+
+
 if __name__ == "__main__":
     pages = load_pdf("data/resume.pdf")
     chunks = chunk_pages(pages)
     doc_vecs = embed_texts([c.text for c in chunks])
-    results = vector_search("Jason 做過什麼風控系統？", chunks, doc_vecs, top_k=3)
-    for r in results:
-        print(f"{r.score:.3f} | 第 {r.chunk.page_number} 頁 | {r.chunk.text[:80]}")
+
+    for query in ["Jason 做過什麼風控系統？", "OCJP"]:
+        print(f"\n=== 問題：{query} ===")
+        for r in hybrid_search(query, chunks, doc_vecs, top_k=3):
+            print(f"{r.score:.4f} | 第 {r.chunk.page_number} 頁 | {r.chunk.text[:80]}")
