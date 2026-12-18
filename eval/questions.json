@@ -1,0 +1,177 @@
+[
+  {
+    "id": 1,
+    "question": "Jason 的大學學歷是什麼？",
+    "expected_pages": [1],
+    "expected_keywords": ["南台科技大學", "資訊工程"],
+    "unanswerable": false
+  },
+  {
+    "id": 2,
+    "question": "Jason 高中念哪一間學校、什麼科？",
+    "expected_pages": [1],
+    "expected_keywords": ["雙溪高級中學", "商業經營"],
+    "unanswerable": false
+  },
+  {
+    "id": 3,
+    "question": "Jason 有哪些駕照？",
+    "expected_pages": [1],
+    "expected_keywords": ["大型重型機車", "普通小型車"],
+    "unanswerable": false
+  },
+  {
+    "id": 4,
+    "question": "漫豚豚老闆是誰？",
+    "expected_pages": [1, 2, 6],
+    "expected_keywords": ["Jason", "創立"],
+    "unanswerable": false
+  },
+  {
+    "id": 5,
+    "question": "Jason 在漫豚豚冰坊建立了多少個 AI Agent？如何分工？",
+    "expected_pages": [2, 6],
+    "expected_keywords": ["15", "營運", "行銷"],
+    "unanswerable": false
+  },
+  {
+    "id": 6,
+    "question": "Jason 如何控管 AI Agent 的風險與權限？",
+    "expected_pages": [1, 2, 6, 7],
+    "expected_keywords": ["核准", "廣告"],
+    "unanswerable": false
+  },
+  {
+    "id": 7,
+    "question": "Jason 在大聯大控股工作了多久？擔任過哪些角色？",
+    "expected_pages": [1, 2, 5, 6],
+    "expected_keywords": ["高級工程師", "Product Owner", "Scrum Master"],
+    "unanswerable": false
+  },
+  {
+    "id": 8,
+    "question": "Jason 做過什麼風控系統？解決了什麼問題？",
+    "expected_pages": [1, 2, 3, 5, 6],
+    "expected_keywords": ["信用額度", "呆帳"],
+    "unanswerable": false
+  },
+  {
+    "id": 9,
+    "question": "Jason 在大聯大怎麼做系統雲端遷移？",
+    "expected_pages": [3],
+    "expected_keywords": ["AWS", "Azure", "Jenkins"],
+    "unanswerable": false
+  },
+  {
+    "id": 10,
+    "question": "Jason 如何用 Power Automate 改善客服流程？",
+    "expected_pages": [3],
+    "expected_keywords": ["Teams", "Operation Card"],
+    "unanswerable": false
+  },
+  {
+    "id": 11,
+    "question": "Jason 在大聯大如何控管上線品質與部署流程？",
+    "expected_pages": [3],
+    "expected_keywords": ["dev", "uat", "prod", "兩人"],
+    "unanswerable": false
+  },
+  {
+    "id": 12,
+    "question": "Jason 擔任高級工程師時，自動化測試分成哪三種？",
+    "expected_pages": [1, 2, 3, 6],
+    "expected_keywords": ["單元測試", "功能測試", "回歸測試"],
+    "unanswerable": false
+  },
+  {
+    "id": 13,
+    "question": "Jason 在趣遊科技負責什麼測試工作？用了什麼工具？",
+    "expected_pages": [3],
+    "expected_keywords": ["Selenium", "Python"],
+    "unanswerable": false
+  },
+  {
+    "id": 14,
+    "question": "Jason 在岱妮蠶絲國際有限公司的工作內容是什麼？",
+    "expected_pages": [4],
+    "expected_keywords": ["T-SQL", "銷售"],
+    "unanswerable": false
+  },
+  {
+    "id": 15,
+    "question": "Jason 希望應徵哪些職稱？",
+    "expected_pages": [1, 4],
+    "expected_keywords": ["AI工程師", "軟體工程師", "軟體專案管理師"],
+    "unanswerable": false
+  },
+  {
+    "id": 16,
+    "question": "Jason 接受遠端工作嗎？錄取後多久可以上班？",
+    "expected_pages": [4],
+    "expected_keywords": ["遠端", "一個月"],
+    "unanswerable": false
+  },
+  {
+    "id": 17,
+    "question": "Jason 熟悉哪些程式語言與資料庫？",
+    "expected_pages": [5],
+    "expected_keywords": ["Python", "Java", "T-SQL"],
+    "unanswerable": false
+  },
+  {
+    "id": 18,
+    "question": "Jason 有哪些證照？",
+    "expected_pages": [5],
+    "expected_keywords": ["OCPJP", "TOEIC", "TQC"],
+    "unanswerable": false
+  },
+  {
+    "id": 19,
+    "question": "Jason 的 AI 行銷部影片製作專案（EP01、EP02）做了什麼？",
+    "expected_pages": [7],
+    "expected_keywords": ["IG Reel", "豆花"],
+    "unanswerable": false
+  },
+  {
+    "id": 20,
+    "question": "Jason 平常有哪些興趣？",
+    "expected_pages": [6],
+    "expected_keywords": ["看職棒", "重訓", "騎車"],
+    "unanswerable": false
+  },
+  {
+    "id": 21,
+    "question": "Jason 會寫 Rust 嗎？",
+    "expected_pages": [],
+    "expected_keywords": [],
+    "unanswerable": true
+  },
+  {
+    "id": 22,
+    "question": "Jason 過去的年薪或期望具體薪資數字是多少？",
+    "expected_pages": [],
+    "expected_keywords": [],
+    "unanswerable": true
+  },
+  {
+    "id": 23,
+    "question": "Jason 的手機號碼和 Email 是什麼？",
+    "expected_pages": [],
+    "expected_keywords": [],
+    "unanswerable": true
+  },
+  {
+    "id": 24,
+    "question": "Jason 有考過 AWS 或 Azure 的官方認證嗎？",
+    "expected_pages": [],
+    "expected_keywords": [],
+    "unanswerable": true
+  },
+  {
+    "id": 25,
+    "question": "Does Jason have Kubernetes or Docker production experience?",
+    "expected_pages": [],
+    "expected_keywords": [],
+    "unanswerable": true
+  }
+]

@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+
 from resume_chat.ingest import Page, load_pdf
 
 

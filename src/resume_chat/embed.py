@@ -28,4 +28,3 @@ if __name__ == "__main__":
     vectors = embed_texts([c.text for c in chunks])
     print(f"總共切出 {len(chunks)} 段，向量形狀：{vectors.shape}")
     print(f"第 1 段前 5 個數字：{vectors[0][:5]}")
-

@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel
+
 from resume_chat.retrieve import SearchResult
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
@@ -48,6 +49,7 @@ def build_messages(
         HumanMessage(content=human_prompt),
     ]
 
+
 def _extract_text(content: str | list[str | dict[str, object]]) -> str:
     if isinstance(content, str):
         return content
@@ -57,6 +59,7 @@ def _extract_text(content: str | list[str | dict[str, object]]) -> str:
         if isinstance(block, dict) and block.get("type") == "text"
     ]
     return "".join(parts)
+
 
 def generate_answer(
     question: str,
@@ -109,7 +112,13 @@ if __name__ == "__main__":
     chunks = chunk_pages(pages)
     doc_vecs = embed_texts([c.text for c in chunks])
 
-    for query in ["Jason 有哪些證照？", "Jason 會寫 Rust 嗎？", "Jason 期望薪資是多少？", "Jason 興趣是什麼？", "漫豚豚老闆是誰？"]:
+    for query in [
+        "Jason 有哪些證照？",
+        "Jason 會寫 Rust 嗎？",
+        "Jason 期望薪資是多少？",
+        "Jason 興趣是什麼？",
+        "漫豚豚老闆是誰？",
+    ]:
         print(f"\n=== 問題：{query} ===")
         results = hybrid_search(query, chunks, doc_vecs, top_k=3)
         ans = generate_answer(query, results)
