@@ -69,7 +69,10 @@ def evaluate_generation(
         total_tokens += ans.input_tokens + ans.output_tokens
         total_latency += ans.latency_seconds
         if c.unanswerable:
-            if any(p in ans.text.lower() for p in ("沒有提到", "並無提及", "未提及", "沒有記載", "not mentioned")):
+            if any(
+                p in ans.text.lower()
+                for p in ("沒有提到", "並無提及", "未提及", "沒有記載", "not mentioned")
+            ):
                 safe_hits += 1
             else:
                 print(f"HALLUCINATION Q{c.id}: {ans.text}")
