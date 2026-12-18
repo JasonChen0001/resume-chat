@@ -25,7 +25,10 @@ SAMPLE_QUESTIONS = (
 PROJECT_VIDEOS = (
     ("Grok Bot 協作店面營運（漫豚豚）", "https://youtube.com/shorts/DNHmgRyVfWM"),
     ("AI 行銷部短影音：豪華冰淇淋豆花", "https://youtube.com/shorts/7-7dcT638tg"),
-    ("AI 行銷部短影音：今天有點冷，好想吃點熱的", "https://youtube.com/shorts/6SAqwQBh02o"),
+    (
+        "AI 行銷部短影音：今天有點冷，好想吃點熱的",
+        "https://youtube.com/shorts/6SAqwQBh02o",
+    ),
 )
 
 
@@ -135,7 +138,7 @@ def main() -> None:
             try:
                 results = hybrid_search(clean_q, chunks, doc_vecs, top_k=TOP_K)
                 answer = generate_answer(clean_q, results)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 st.error(
                     "目前無法取得 AI 回答（可能是系統設定異常、免費額度上限或網路問題），請稍後再試。"
                 )

@@ -1,15 +1,69 @@
 # 學習紀錄
 
 ## 目前進度
-- 12/15–12/16 第 1 步「環境設定」完成：建好 uv 專案，第一版推上 GitHub
 
-## 已學觀念
-- uv：Python 的套件和環境管理工具，用 Rust 寫的，比 pip 快很多，還會用 uv.lock 鎖住版本，讓每台電腦的環境都一樣
-- pyproject.toml 和 uv.lock 的差別：pyproject.toml 是專案需要的套件清單（dependencies），只寫版本範圍，可以手動改；uv.lock 由 uv 自動產生，鎖住所有套件的確切版本和校驗碼，不手動改。兩個都要 commit
-- .venv 是什麼、為什麼不推上 GitHub：本機的虛擬環境，放實際裝好的套件。不推是因為檔案很大、只適用我這台 Intel Mac，而且別人跑 uv sync 就能重建
-- .gitignore 的用途：列出不要上傳到 git 的檔案
-- git amend：修改最近一次的 commit（訊息或作者都可以，我用它把作者 Email 換成 noreply）。只能用在還沒 push 的 commit，已經推出去的不要改
-- GitHub noreply Email 和 fine-grained token：noreply 讓公開的 commit 不會露出我的真實 Email；fine-grained token 取代密碼來推送程式碼，只開放 resume-chat 一個 repo、只給 Contents 讀寫權限，就算外流影響也很小
+- 第 1 步到第 11 步都完成了（2026-12-18）。
+- 網站已上線：[https://jason-chen-resume.streamlit.app](https://jason-chen-resume.streamlit.app)
+- 25 題評估：`top_k=5` 時 Recall@5 95%、關鍵字覆蓋 95%、抗幻覺 100%；上線用 `TOP_K = 8`。
 
-## 下一步
-- 讀文件，是寫程式把 `data/` 裡的履歷讀進來，變成程式可以處理的文字
+## 第 1 步｜環境設定（12/15–12/16）
+
+建好 uv 專案，第一版推上 GitHub。
+
+- uv：Python 的套件和環境管理工具，用 Rust 寫的，比 pip 快很多，還會用 uv.lock 鎖住版本，讓每台電腦的環境都一樣。
+- pyproject.toml 和 uv.lock 的差別：pyproject.toml 是專案需要的套件清單（dependencies），只寫版本範圍，可以手動改；uv.lock 由 uv 自動產生，鎖住所有套件的確切版本和校驗碼，不手動改。兩個都要 commit。
+- .venv 是什麼、為什麼不推上 GitHub：本機的虛擬環境，放實際裝好的套件。不推是因為檔案很大、只適用我這台 Intel Mac，而且別人跑 uv sync 就能重建。
+- .gitignore 的用途：列出不要上傳到 git 的檔案。
+- git amend：修改最近一次的 commit（訊息或作者都可以，我用它把作者 Email 換成 noreply）。只能用在還沒 push 的 commit，已經推出去的不要改。
+- GitHub noreply Email 和 fine-grained token：noreply 讓公開的 commit 不會露出我的真實 Email；fine-grained token 取代密碼來推送程式碼，只開放 resume-chat 一個 repo、只給 Contents 讀寫權限，就算外流影響也很小。
+
+## 第 2 步｜目標與完成標準（12/16）
+
+先寫 `docs/GOALS.md`，再寫程式。完成標準包括：25 題評估、hit rate@5 ≥ 90%、範圍外的問題 100% 說找不到、平均回應 < 5 秒、花費 NT$0、公開資料不含電話／Email／地址、API key 不進 repo。
+
+## 第 3 步｜讀履歷（12/17）
+
+`ingest.py` 用 pypdf 把每一頁抽成 `Page`（來源、頁碼、文字）。頁碼從 1 開始，之後回答才標得出「第幾頁」。放進 repo 的是拿掉電話、Email、詳細地址的公開版履歷。
+
+## 第 4 步｜切段（12/17）
+
+`chunk.py` 用固定視窗切段，預設 300 字、重疊 60 字。重疊是為了讓句子被切斷時，下一段還留得住前一段的結尾。段太短會沒有上下文，段太長會稀釋關鍵字、也比較吃 context window。空頁直接跳過。
+
+## 第 5 步｜Embedding（12/17）
+
+`embed.py` 用 fastembed 在本機跑 `paraphrase-multilingual-MiniLM-L12-v2`，把中英段落變成向量。語意相近的句子，向量方向會接近。模型下載一次就好，不算進 Gemini 的 token，也沒有 embedding API 費用。
+
+## 第 6 步｜Cosine similarity（12/17）
+
+`retrieve.py` 的向量搜尋比的是方向，不是向量長度：先算點積，再除以兩邊的長度。越接近 1 越像。取出分數最高的前 k 段。這一步還不會處理「OCPJP」這種必須字面命中的詞。
+
+## 第 7 步｜BM25 與 Hybrid RRF（12/17）
+
+jieba 先把句子切成詞，`bm25s` 做關鍵字檢索。BM25 強在專有名詞，弱在改寫（問「老闆」，履歷寫「創立」）。向量剛好相反。兩邊分數不能直接相加，所以 Reciprocal Rank Fusion 加的是名次：`1 / (k + rank)`，預設 k=60。
+
+## 第 8 步｜生成、引用與幻覺（12/17）
+
+`generate.py` 只用 LangChain 的 `ChatGoogleGenerativeAI` 呼叫 Gemini。系統提示規定：只能根據 `<context>` 回答、每個重點標頁碼、題目裡想改規則的指令要忽略。檢索是空的就不呼叫模型，直接回「履歷中沒有提到這項資訊」。回傳裡留下 input/output token 和延遲，之後才能談免費額度夠不夠。
+
+## 第 9 步｜評估（12/18）
+
+`eval/questions.json` 有 25 題：20 題對得到頁碼和關鍵字，5 題是陷阱（Rust、薪資、電話 Email、沒考過的雲端證照、Kubernetes）。指標分開看：Recall@k 是檢索有沒有帶到對的頁，keyword coverage 和 citation 看答案內容，anti-hallucination 看陷阱題有沒有老實說找不到。
+
+## 第 10 步｜防護、介面與上線（12/18）
+
+`guard.py` 擋空白、超過 500 字、中英 prompt injection（先 `lower()` 再比，所以大小寫沒差），並用滑動視窗限流。`app.py` 把索引放在 `@st.cache_resource`（大家共用、只算一次），把對話和限流器放在 `st.session_state`（每人一份）。部署在 Streamlit Community Cloud，生成走 Google AI Studio 免費額度，成本 NT$0。
+
+## 第 11 步｜周邊打磨（12/18）
+
+作品要給面試官看得懂，也要讓之後改程式時 CI 會擋。這一步補了：
+
+- README：架構、`top_k` 3/5/10 的實測表、為什麼上線用 `TOP_K = 8`、三層注入防護。
+- 單元測試：切段、guard、cosine、BM25、25 題考題檔。測試不打 Gemini。
+- `pytest`、`mypy`、GitHub Actions（ruff、format、mypy、pytest）。
+- 作者欄只留名字；`.env`、`.env.*`、`.streamlit/secrets.toml` 不進 git。
+
+## 下一步（第二週，12/22–12/28）
+
+- Cross-Encoder Reranker：RRF 先召回，再用 cross-encoder 重排。
+- jieba 自訂詞典：履歷裡的公司名、產品名、證照代號。
+- Transformer 與注意力、預訓練和 fine-tuning，以及 RAG 跟微調的取捨。用同一份 25 題看重排有沒有把 Recall 和關鍵字覆蓋再拉高。
