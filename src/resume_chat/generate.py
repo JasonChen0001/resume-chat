@@ -91,13 +91,13 @@ def generate_answer(
     response = llm.invoke(build_messages(question, results))
     latency = time.perf_counter() - start
 
-    usage = response.usage_metadata or {}
+    usage = response.usage_metadata
     return Answer(
         text=_extract_text(response.content),
         sources=sorted({r.chunk.page_number for r in results}),
         model=model_name,
-        input_tokens=usage.get("input_tokens", 0),
-        output_tokens=usage.get("output_tokens", 0),
+        input_tokens=usage.get("input_tokens", 0) if usage else 0,
+        output_tokens=usage.get("output_tokens", 0) if usage else 0,
         latency_seconds=round(latency, 3),
     )
 

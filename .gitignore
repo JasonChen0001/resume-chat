@@ -11,3 +11,8 @@ wheels/
 
 # IDE
 .idea/
+
+# Secrets
+.env
+.env.*
+.streamlit/secrets.toml
