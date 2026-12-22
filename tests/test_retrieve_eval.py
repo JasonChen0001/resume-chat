@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from resume_chat.chunk import Chunk
-from resume_chat.eval import load_eval_cases
+from resume_chat.eval import _normalize, load_eval_cases
+from resume_chat.generate import _extract_cited_pages
 from resume_chat.retrieve import bm25_search, cosine_similarity, tokenize
 
 
@@ -96,3 +97,30 @@ def test_bm25_search_empty_query_or_corpus() -> None:
 
     assert bm25_search("   ", chunks) == []
     assert bm25_search("Python", []) == []
+
+
+def test_tokenize_filters_stopwords_and_keeps_custom_terms() -> None:
+    tokens = tokenize("Jason 在大聯大做過什麼？興趣是重訓嗎")
+
+    assert "jason" not in tokens
+    assert "嗎" not in tokens
+    assert "什麼" not in tokens
+    assert "在" not in tokens
+    assert "是" not in tokens
+    assert "大聯大" in tokens
+    assert "重訓" in tokens
+
+
+def test_normalize_strips_whitespace_and_lowercases() -> None:
+    assert _normalize("  OCPJP\n  Java\t證照  ") == "ocpjpjava證照"
+    assert _normalize("Power Automate") == "powerautomate"
+
+
+def test_extract_cited_pages_parses_bilingual_citations() -> None:
+    text = "負責風控 [第 8 頁]，也做過測試 [Page 1]。再次提到 [第 8 頁] 與 [Page 3]。"
+
+    assert _extract_cited_pages(text) == [1, 3, 8]
+    assert _extract_cited_pages("履歷中沒有提到這項資訊。") == []
+    assert (
+        _extract_cited_pages("This information is not mentioned in the resume.") == []
+    )

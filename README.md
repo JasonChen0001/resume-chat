@@ -35,30 +35,31 @@ flowchart LR
 | 模組 | 職責 |
 | --- | --- |
 | `ingest.py` | 用 pypdf 把每一頁抽成文字 |
-| `chunk.py` | 固定視窗切段（300 字、重疊 60 字） |
+| `chunk.py` | 固定視窗切段（500 字、重疊 100 字） |
 | `embed.py` | 本地多語模型 `paraphrase-multilingual-MiniLM-L12-v2` |
-| `retrieve.py` | 向量 cosine、BM25（jieba）、RRF 融合 |
+| `retrieve.py` | 向量 cosine、BM25（jieba + 自訂詞典 + 停用詞）、RRF 融合 |
 | `guard.py` | 空白／過長／注入語句檢查，以及滑動視窗限流 |
 | `generate.py` | Gemini 只依檢索段落回答，並標註頁碼 |
-| `app.py` | Streamlit 介面；`TOP_K = 7` |
+| `app.py` | Streamlit 中英文介面；`TOP_K = 7` |
 
 ## 評估基準
 
-考題在 `eval/questions.json`：**25 題**（20 題答得出來 + 5 題故意問履歷沒有的陷阱，例如 Rust、薪資、聯絡方式、不存在的證照）。下列數字是這組考題的實測結果。
+考題在 `eval/questions.json`：**30 題**（24 題答得出來 + 6 題故意問履歷沒有的陷阱，例如 Rust、薪資、聯絡方式、不存在的證照）。履歷是 9 頁。下列數字是這組考題的實測結果。
 
-| top_k | Recall | Keyword coverage | Citation | Anti-hallucination | Tokens | 平均延遲 |
+| 設定 | Recall | Keyword coverage | Citation | Anti-hallucination | Tokens | 平均延遲 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | Recall@3 **90.0%**（18/20） | **80.0%**（16/20） | **100%** | **100%**（5/5） | 22,409 | 1.69s |
-| 5 | Recall@5 **95.0%**（19/20） | **95.0%**（19/20） | **95.0%** | **100%**（5/5） | 31,713（約 1,269/題） | 2.31s |
-| 10 | Recall@10 **100.0%**（20/20） | **95.0%**（19/20） | **100%** | **100%**（5/5） | 53,842（約 2,154/題） | 1.59s |
+| Baseline（300/60、`top_k=5`） | Recall@5 **95.8%**（23/24） | **70.8%**（17/24） | **95.8%** | **100%**（6/6） | 35,560 | 1.89s |
+| Baseline（300/60、`top_k=8`） | Recall@8 **100.0%**（24/24） | **79.2%**（19/24） | **91.7%** | **100%**（6/6） | 51,570 | 2.77s |
+| v2（500/100、`top_k=5` + 自訂詞典/停用詞） | Recall@5 **100.0%**（24/24） | **95.8%**（23/24） | **95.8%** | **100%**（6/6） | 52,284 | 4.80s |
 
-Recall 只計算 20 題可回答題：前 k 段有沒有蓋到預期頁碼。Keyword coverage 與 Citation 看生成答案是否含指定關鍵字與頁碼標記。Anti-hallucination 看 5 題不可回答題是否明確表示履歷沒有這項資訊。
+Recall 只計算 24 題可回答題：前 k 段有沒有蓋到預期頁碼。Keyword coverage 與 Citation 看生成答案是否含指定關鍵字與頁碼標記。Anti-hallucination 看 6 題不可回答題是否明確表示履歷沒有這項資訊。已回答的題目引用率是 100%；拒絕回答時不會印出頁碼。
 
 ## 設計取捨
 
 **混合檢索，而不是只做向量搜尋。** 向量擅長改寫（問「老闆」，履歷寫「創立」）。BM25 擅長專有名詞與證照代號（OCPJP、Jenkins、T-SQL）。兩邊的分數尺度不同，所以用 Reciprocal Rank Fusion 融的是名次，不是原始分數。只做向量時，稀有關鍵字容易被語意相近的職涯段落擠掉。
 
-**`app.py` 的 `TOP_K = 8`。** k=3 的關鍵字覆蓋只有 80%，跨頁摘要不夠。k=5 的 Recall 與關鍵字到 95%，但引用率掉到 95%，延遲 2.31 秒。k=10 的 Recall 是 100%，token 卻到約 2,154/題。8 落在中間：跨頁摘要（含第 7 頁 AI 短影音）進得了 context，回應大約 1.5 秒，也比較不會把免費額度一次燒完。
+1. **Chunking 甜蜜點實驗。** 300/60 → 95.8%，500/100 → 100.0%，600/120 → 95.8%。再加上自訂詞典與停用詞，30 題基準在 `top_k=5` 達到 Recall@5 100%、Keyword coverage 95.8%。上線 `app.py` 採 `TOP_K = 7`，避免中英文自傳重複段落佔滿前 5 名，確保跨頁彙整（含第 8–9 頁 AI 行銷短影音）一次列齊。
+2. **為什麼暫不上重型 Cross-Encoder Reranker。** 雖然 Anthropic 研究顯示混合檢索加 Reranker 可再降檢索失誤率，但多語 Cross-Encoder 模型本身需佔用 0.6–1.1 GB RAM，在 Streamlit Community Cloud 免費方案（約 1 GB RAM）上容易 OOM。先以零額外記憶體成本的詞典、停用詞與切段調校達成 100% Recall@5 與 95.8% 關鍵字覆蓋，守住免費主機穩定性。
 
 **LangChain 只當薄薄一層 LLM wrapper。** 程式只呼叫 `ChatGoogleGenerativeAI`。切段、BM25、向量、RRF、guard 都是自己寫的，方便測試，也方便在面試時講清楚每一段在做什麼。
 
@@ -98,6 +99,4 @@ uv run pytest
 
 ## 下一步（第二週）
 
-- **Cross-Encoder Reranker**：在 RRF 候選上重排，把真正相關的段落和擦邊段落拉開。
-- **jieba 自訂詞典**：讓大聯大、漫豚豚、OCPJP 這類履歷專有名詞切得更穩。
 - **LLM / Transformer 基礎**：注意力機制、預訓練、fine-tuning，以及什麼時候該繼續用 RAG、什麼時候才值得微調。
