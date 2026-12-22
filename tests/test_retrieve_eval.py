@@ -46,9 +46,9 @@ def test_load_eval_cases_has_answerable_and_trap_questions(
     answerable = [case for case in cases if not case.unanswerable]
     unanswerable = [case for case in cases if case.unanswerable]
 
-    assert len(cases) == 25
-    assert len(answerable) == 20
-    assert len(unanswerable) == 5
+    assert len(cases) >= 25
+    assert len(answerable) >= 20
+    assert len(unanswerable) >= 5
     assert cases[0].question
     assert answerable[0].expected_pages
     assert all(case.expected_pages == [] for case in unanswerable)

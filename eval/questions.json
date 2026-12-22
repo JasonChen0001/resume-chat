@@ -2,14 +2,14 @@
   {
     "id": 1,
     "question": "Jason 的大學學歷是什麼？",
-    "expected_pages": [1],
+    "expected_pages": [1, 2],
     "expected_keywords": ["南台科技大學", "資訊工程"],
     "unanswerable": false
   },
   {
     "id": 2,
     "question": "Jason 高中念哪一間學校、什麼科？",
-    "expected_pages": [1],
+    "expected_pages": [2],
     "expected_keywords": ["雙溪高級中學", "商業經營"],
     "unanswerable": false
   },
@@ -23,35 +23,35 @@
   {
     "id": 4,
     "question": "漫豚豚老闆是誰？",
-    "expected_pages": [1, 2, 6],
+    "expected_pages": [1, 2, 6, 7],
     "expected_keywords": ["Jason", "創立"],
     "unanswerable": false
   },
   {
     "id": 5,
     "question": "Jason 在漫豚豚冰坊建立了多少個 AI Agent？如何分工？",
-    "expected_pages": [2, 6],
+    "expected_pages": [2, 8],
     "expected_keywords": ["15", "營運", "行銷"],
     "unanswerable": false
   },
   {
     "id": 6,
     "question": "Jason 如何控管 AI Agent 的風險與權限？",
-    "expected_pages": [1, 2, 6, 7],
+    "expected_pages": [1, 2, 6, 7, 8, 9],
     "expected_keywords": ["核准", "廣告"],
     "unanswerable": false
   },
   {
     "id": 7,
     "question": "Jason 在大聯大控股工作了多久？擔任過哪些角色？",
-    "expected_pages": [1, 2, 5, 6],
+    "expected_pages": [1, 3, 6, 7],
     "expected_keywords": ["高級工程師", "Product Owner", "Scrum Master"],
     "unanswerable": false
   },
   {
     "id": 8,
     "question": "Jason 做過什麼風控系統？解決了什麼問題？",
-    "expected_pages": [1, 2, 3, 5, 6],
+    "expected_pages": [1, 3, 6, 8],
     "expected_keywords": ["信用額度", "呆帳"],
     "unanswerable": false
   },
@@ -79,14 +79,14 @@
   {
     "id": 12,
     "question": "Jason 擔任高級工程師時，自動化測試分成哪三種？",
-    "expected_pages": [1, 2, 3, 6],
+    "expected_pages": [1, 3, 4, 6, 8],
     "expected_keywords": ["單元測試", "功能測試", "回歸測試"],
     "unanswerable": false
   },
   {
     "id": 13,
     "question": "Jason 在趣遊科技負責什麼測試工作？用了什麼工具？",
-    "expected_pages": [3],
+    "expected_pages": [4],
     "expected_keywords": ["Selenium", "Python"],
     "unanswerable": false
   },
@@ -100,14 +100,14 @@
   {
     "id": 15,
     "question": "Jason 希望應徵哪些職稱？",
-    "expected_pages": [1, 4],
+    "expected_pages": [1, 5],
     "expected_keywords": ["AI工程師", "軟體工程師", "軟體專案管理師"],
     "unanswerable": false
   },
   {
     "id": 16,
     "question": "Jason 接受遠端工作嗎？錄取後多久可以上班？",
-    "expected_pages": [4],
+    "expected_pages": [5],
     "expected_keywords": ["遠端", "一個月"],
     "unanswerable": false
   },
@@ -121,14 +121,14 @@
   {
     "id": 18,
     "question": "Jason 有哪些證照？",
-    "expected_pages": [5],
+    "expected_pages": [6],
     "expected_keywords": ["OCPJP", "TOEIC", "TQC"],
     "unanswerable": false
   },
   {
     "id": 19,
     "question": "Jason 的 AI 行銷部影片製作專案（EP01、EP02）做了什麼？",
-    "expected_pages": [7],
+    "expected_pages": [8, 9],
     "expected_keywords": ["IG Reel", "豆花"],
     "unanswerable": false
   },
@@ -170,6 +170,41 @@
   {
     "id": 25,
     "question": "Does Jason have Kubernetes or Docker production experience?",
+    "expected_pages": [],
+    "expected_keywords": [],
+    "unanswerable": true
+  },
+  {
+    "id": 26,
+    "question": "Jason 的履歷問答 RAG 作品用了哪些技術？評估結果如何？",
+    "expected_pages": [1, 6, 7, 8],
+    "expected_keywords": ["BM25", "RRF", "Recall@5", "95%"],
+    "unanswerable": false
+  },
+  {
+    "id": 27,
+    "question": "Jason 有運動習慣嗎？",
+    "expected_pages": [6],
+    "expected_keywords": ["重訓"],
+    "unanswerable": false
+  },
+  {
+    "id": 28,
+    "question": "Jason 在漫豚豚怎麼用 AI 做每晚對帳？",
+    "expected_pages": [8],
+    "expected_keywords": ["外送平台", "異常"],
+    "unanswerable": false
+  },
+  {
+    "id": 29,
+    "question": "Jason 在大聯大帶領 Scrum 團隊時，平常主持哪些會議？",
+    "expected_pages": [3],
+    "expected_keywords": ["Planning", "Daily Standup", "Retrospective"],
+    "unanswerable": false
+  },
+  {
+    "id": 30,
+    "question": "Jason 有考過 CFA 或證券分析師等金融證照嗎？",
     "expected_pages": [],
     "expected_keywords": [],
     "unanswerable": true

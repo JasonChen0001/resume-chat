@@ -7,6 +7,63 @@ from resume_chat.chunk import Chunk, chunk_pages
 from resume_chat.embed import embed_texts
 from resume_chat.ingest import load_pdf
 
+CUSTOM_TERMS = (
+    "大聯大",
+    "漫豚豚",
+    "岱妮蠶絲",
+    "趣遊科技",
+    "南台科技大學",
+    "雙溪高中",
+    "重訓",
+    "微服務",
+    "自動化測試",
+    "回歸測試",
+    "效能測試",
+    "信用額度監控系統",
+    "ocpjp",
+    "toeic",
+    "bulats",
+    "scrum",
+    "agile",
+    "rag",
+    "bm25",
+    "rrf",
+    "power automate",
+    "daily standup",
+    "sprint",
+    "streamlit",
+    "azure devops",
+    "github actions",
+    "t-sql",
+    "執行計劃",
+    "索引",
+    "ocjp",
+)
+
+STOPWORDS = frozenset(
+    {
+        "jason",
+        "的",
+        "了",
+        "是",
+        "在",
+        "有",
+        "嗎",
+        "呢",
+        "什麼",
+        "哪些",
+        "請問",
+        "?",
+        "？",
+        "，",
+        "。",
+        "、",
+    }
+)
+
+for _term in CUSTOM_TERMS:
+    jieba.add_word(_term)
+
 
 class SearchResult(BaseModel):
     chunk: Chunk
@@ -41,7 +98,11 @@ def vector_search(
 
 
 def tokenize(text: str) -> list[str]:
-    return [w.strip() for w in jieba.lcut(text.lower()) if w.strip()]
+    return [
+        w.strip()
+        for w in jieba.lcut(text.lower())
+        if w.strip() and w.strip() not in STOPWORDS
+    ]
 
 
 def bm25_search(

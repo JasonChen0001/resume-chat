@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -49,6 +50,10 @@ def evaluate_retrieval(
     return hits / total
 
 
+def _normalize(text: str) -> str:
+    return re.sub(r"\s+", "", text).lower()
+
+
 def evaluate_generation(
     cases: list[EvalCase],
     chunks: list[Chunk],
@@ -77,7 +82,9 @@ def evaluate_generation(
             else:
                 print(f"HALLUCINATION Q{c.id}: {ans.text}")
         else:
-            if all(kw.lower() in ans.text.lower() for kw in c.expected_keywords):
+            if all(
+                _normalize(kw) in _normalize(ans.text) for kw in c.expected_keywords
+            ):
                 kw_hits += 1
             else:
                 print(f"KW_MISS Q{c.id}: {c.question} | ans={ans.text[:80]}")

@@ -40,7 +40,7 @@ flowchart LR
 | `retrieve.py` | 向量 cosine、BM25（jieba）、RRF 融合 |
 | `guard.py` | 空白／過長／注入語句檢查，以及滑動視窗限流 |
 | `generate.py` | Gemini 只依檢索段落回答，並標註頁碼 |
-| `app.py` | Streamlit 介面；`TOP_K = 8` |
+| `app.py` | Streamlit 介面；`TOP_K = 7` |
 
 ## 評估基準
 

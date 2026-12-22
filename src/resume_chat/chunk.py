@@ -12,8 +12,8 @@ class Chunk(BaseModel):
 
 def chunk_pages(
     pages: list[Page],
-    chunk_size: int = 300,
-    overlap: int = 60,
+    chunk_size: int = 500,
+    overlap: int = 100,
 ) -> list[Chunk]:
     if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
         raise ValueError("invalid chunk settings")
