@@ -4,7 +4,7 @@
 
 - 第 1 步到第 11 步都完成了（2026-12-18）。
 - 網站已上線：[https://jason-chen-resume.streamlit.app](https://jason-chen-resume.streamlit.app)
-- 25 題評估：`top_k=5` 時 Recall@5 95%、關鍵字覆蓋 95%、抗幻覺 100%；上線用 `TOP_K = 8`。
+- v2 30 題評估：基準 `top_k=5` 時 Recall@5 100.0%、關鍵字覆蓋 95.8%、抗幻覺 100%；上線 `app.py` 用 `TOP_K = 7`，並提供中英文介面切換。
 
 ## 第 1 步｜環境設定（12/15–12/16）
 
@@ -62,8 +62,18 @@ jieba 先把句子切成詞，`bm25s` 做關鍵字檢索。BM25 強在專有名�
 - `pytest`、`mypy`、GitHub Actions（ruff、format、mypy、pytest）。
 - 作者欄只留名字；`.env`、`.env.*`、`.streamlit/secrets.toml` 不進 git。
 
+## 第二週調校｜30 題評估與零記憶體最佳化（12/21–12/22）
+
+履歷改成 9 頁後，考題擴成 30 題（24 題可回答 + 6 題陷阱）。先用舊設定量一次：300/60、`top_k=5` 的 Recall@5 是 95.8%（23/24），關鍵字覆蓋掉到 70.8%（17/24）。把 `top_k` 拉到 8，Recall@8 到 100%，關鍵字仍只有 79.2%，引用率還掉到 91.7%。問題在切段太碎、專有名詞被 jieba 切開，以及「Jason」「嗎」這類詞佔掉 BM25。
+
+沒有先上 Cross-Encoder Reranker。多語模型本身要約 0.6–1.1 GB RAM，Streamlit Community Cloud 免費方案大約 1 GB，容易 OOM。改走零額外記憶體：jieba 自訂詞典（大聯大、重訓、OCPJP 等）、停用詞，以及 300/60、500/100、600/120 的切段 A/B。500/100 的 Recall 最好。
+
+生成端補了 `_extract_cited_pages`，從 `[第 X 頁]` 與 `[Page X]` 抽出不重複、已排序的頁碼；拒絕回答時不帶頁碼。評估端用 `_normalize` 去掉空白與換行再轉小寫，關鍵字比對比較穩。`app.py` 加上中英文介面切換，上線 `TOP_K = 7`，避免中英自傳重複段落佔滿前幾名。
+
+最終實測（v2、500/100、`top_k=5` + 自訂詞典/停用詞）：Recall@5 100.0%、Keyword coverage 95.8%、Anti-hallucination 100.0%、平均延遲 4.80s、成本 NT$0。
+
 ## 下一步（第二週，12/22–12/28）
 
-- Cross-Encoder Reranker：RRF 先召回，再用 cross-encoder 重排。
-- jieba 自訂詞典：履歷裡的公司名、產品名、證照代號。
-- Transformer 與注意力、預訓練和 fine-tuning，以及 RAG 跟微調的取捨。用同一份 25 題看重排有沒有把 Recall 和關鍵字覆蓋再拉高。
+- Transformer 與注意力機制。
+- 預訓練和 fine-tuning 的差別。
+- RAG 跟微調的取捨：什麼時候該繼續用 RAG、什麼時候才值得微調。

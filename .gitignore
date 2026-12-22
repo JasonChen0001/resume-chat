@@ -12,6 +12,9 @@ wheels/
 # IDE
 .idea/
 
+# macOS
+.DS_Store
+
 # Secrets
 .env
 .env.*
