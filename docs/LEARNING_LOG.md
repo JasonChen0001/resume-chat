@@ -5,6 +5,7 @@
 - 第 1 步到第 11 步都完成了（2026-12-18）。
 - 網站已上線：[https://jason-chen-resume.streamlit.app](https://jason-chen-resume.streamlit.app)
 - v2 30 題評估：基準 `top_k=5` 時 Recall@5 100.0%、關鍵字覆蓋 95.8%、抗幻覺 100%；上線 `app.py` 用 `TOP_K = 7`，並提供中英文介面切換。
+- 第二週 2-1 Transformer 轉換器與 Self-Attention 自注意力機制完成了（2026-12-24）。
 
 ## 第 1 步｜環境設定（12/15–12/16）
 
@@ -72,8 +73,17 @@ jieba 先把句子切成詞，`bm25s` 做關鍵字檢索。BM25 強在專有名�
 
 最終實測（v2、500/100、`top_k=5` + 自訂詞典/停用詞）：Recall@5 100.0%、Keyword coverage 95.8%、Anti-hallucination 100.0%、平均延遲 4.80s、成本 NT$0。
 
+## 第二週 2-1｜Transformer 轉換器與 Self-Attention 自注意力機制（12/24）
+
+這一步把 Transformer 轉換器裡的 Self-Attention 自注意力機制講清楚，也把它跟這個履歷問答 RAG 的檢索分開。
+
+- Self-Attention 自注意力機制：每個 token 會做出三個向量：Query 查詢、Key 鍵、Value 值。這個 token 的 Query 跟所有 token 的 Key 做點積，再除以 sqrt(d_k)，接著用 Softmax 歸一化，把分數變成加總為 100% 的權重。新的向量是這些 Value 的加權和，所以這個 token 會吸收上下文。這是軟性分布，不是只留分數最高的那一個。問「Jason 有哪些 AI 專案？」時，「專案」可以同時注意「AI」和「Jason」。
+- 加權和之後的新向量就是結果，不會拿這個新向量再去搜履歷。
+- RAG 檢索增強生成先在模型外面找出相關履歷段落（向量檢索加 BM25，再用 RRF 融合名次），把這些段落和問題一起放進 prompt。Self-Attention 接著在這個 prompt 裡面把詞跟詞連起來。
+- 向量檢索和 Self-Attention 的共同點：都是拿一個「我在找什麼」的向量，去跟候選向量比較，分數比較高的就用得比較多。差別是：向量檢索是在文件段落之間做選擇；Self-Attention 是在 prompt 裡面把詞連起來。
+- 計算量大約是 O(n^2)。輸入長度 n 變成兩倍，兩兩注意力比較大約變成 4 倍。從 1,000 個 token 到 3,000 個 token，長度是 3 倍，比較次數大約是 9 倍。所以 RAG 會先檢索，只把相關段落和問題放進 prompt。
+
 ## 下一步（第二週，12/22–12/28）
 
-- Transformer 與注意力機制。
-- 預訓練和 fine-tuning 的差別。
+- 2-2 預訓練（pretraining）和 fine-tuning 微調的差別。
 - RAG 跟微調的取捨：什麼時候該繼續用 RAG、什麼時候才值得微調。
