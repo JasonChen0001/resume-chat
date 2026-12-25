@@ -38,6 +38,8 @@ CUSTOM_TERMS = (
     "執行計劃",
     "索引",
     "ocjp",
+    "appium",
+    "資格認證",
 )
 
 STOPWORDS = frozenset(
@@ -105,12 +107,26 @@ def tokenize(text: str) -> list[str]:
     ]
 
 
+QUERY_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "證照": ("資格認證",),
+}
+
+
+def expand_query_tokens(tokens: list[str]) -> list[str]:
+    extras: list[str] = []
+    for token in tokens:
+        for synonym in QUERY_SYNONYMS.get(token, ()):
+            if synonym not in tokens and synonym not in extras:
+                extras.append(synonym)
+    return tokens + extras
+
+
 def bm25_search(
     query: str,
     chunks: list[Chunk],
     top_k: int = 5,
 ) -> list[SearchResult]:
-    query_tokens = tokenize(query)
+    query_tokens = expand_query_tokens(tokenize(query))
     if not chunks or not query_tokens:
         return []
 

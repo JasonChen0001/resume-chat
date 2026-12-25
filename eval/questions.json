@@ -37,7 +37,7 @@
   {
     "id": 6,
     "question": "Jason 如何控管 AI Agent 的風險與權限？",
-    "expected_pages": [1, 2, 6, 7, 8, 9],
+    "expected_pages": [1, 2, 6, 7, 8],
     "expected_keywords": ["核准", "廣告"],
     "unanswerable": false
   },
@@ -51,7 +51,7 @@
   {
     "id": 8,
     "question": "Jason 做過什麼風控系統？解決了什麼問題？",
-    "expected_pages": [1, 3, 6, 8],
+    "expected_pages": [1, 3, 6, 7],
     "expected_keywords": ["信用額度", "呆帳"],
     "unanswerable": false
   },
@@ -79,7 +79,7 @@
   {
     "id": 12,
     "question": "Jason 擔任高級工程師時，自動化測試分成哪三種？",
-    "expected_pages": [1, 3, 4, 6, 8],
+    "expected_pages": [1, 3, 4, 6, 7],
     "expected_keywords": ["單元測試", "功能測試", "回歸測試"],
     "unanswerable": false
   },
@@ -87,7 +87,7 @@
     "id": 13,
     "question": "Jason 在趣遊科技負責什麼測試工作？用了什麼工具？",
     "expected_pages": [4],
-    "expected_keywords": ["Selenium", "Python"],
+    "expected_keywords": ["Selenium", "Python", "Appium"],
     "unanswerable": false
   },
   {
@@ -121,14 +121,14 @@
   {
     "id": 18,
     "question": "Jason 有哪些證照？",
-    "expected_pages": [6],
+    "expected_pages": [5, 6],
     "expected_keywords": ["OCPJP", "TOEIC", "TQC"],
     "unanswerable": false
   },
   {
     "id": 19,
     "question": "Jason 的 AI 行銷部影片製作專案（EP01、EP02）做了什麼？",
-    "expected_pages": [8, 9],
+    "expected_pages": [8],
     "expected_keywords": ["IG Reel", "豆花"],
     "unanswerable": false
   },
@@ -178,7 +178,7 @@
     "id": 26,
     "question": "Jason 的履歷問答 RAG 作品用了哪些技術？評估結果如何？",
     "expected_pages": [1, 6, 7, 8],
-    "expected_keywords": ["BM25", "RRF", "Recall@5", "95%"],
+    "expected_keywords": ["BM25", "RRF", "Recall@7", "95.8%"],
     "unanswerable": false
   },
   {

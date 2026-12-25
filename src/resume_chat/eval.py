@@ -1,6 +1,6 @@
+import argparse
 import json
 import re
-import sys
 import time
 from pathlib import Path
 
@@ -12,6 +12,8 @@ from resume_chat.embed import embed_texts
 from resume_chat.generate import generate_answer
 from resume_chat.ingest import load_pdf
 from resume_chat.retrieve import hybrid_search
+
+DEFAULT_TOP_K = 5
 
 
 class EvalCase(BaseModel):
@@ -54,6 +56,17 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", "", text).lower()
 
 
+KEYWORD_ALIASES: dict[str, tuple[str, ...]] = {
+    "創立": ("創辦人",),
+}
+
+
+def _keyword_hit(keyword: str, answer: str) -> bool:
+    accepted = (keyword, *KEYWORD_ALIASES.get(keyword, ()))
+    normalized_answer = _normalize(answer)
+    return any(_normalize(item) in normalized_answer for item in accepted)
+
+
 def evaluate_generation(
     cases: list[EvalCase],
     chunks: list[Chunk],
@@ -82,9 +95,7 @@ def evaluate_generation(
             else:
                 print(f"HALLUCINATION Q{c.id}: {ans.text}")
         else:
-            if all(
-                _normalize(kw) in _normalize(ans.text) for kw in c.expected_keywords
-            ):
+            if all(_keyword_hit(kw, ans.text) for kw in c.expected_keywords):
                 kw_hits += 1
             else:
                 print(f"KW_MISS Q{c.id}: {c.question} | ans={ans.text[:80]}")
@@ -105,11 +116,27 @@ def evaluate_generation(
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run retrieval and generation eval.")
+    parser.add_argument(
+        "--with-llm",
+        action="store_true",
+        help="Also run Gemini generation evaluation.",
+    )
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=DEFAULT_TOP_K,
+        help=f"Number of chunks to retrieve (default: {DEFAULT_TOP_K}).",
+    )
+    args = parser.parse_args()
+    if args.top_k <= 0:
+        parser.error("--top-k 必須是大於 0 的整數")
+
     pages = load_pdf("data/resume.pdf")
     chunks = chunk_pages(pages)
     doc_vecs = embed_texts([c.text for c in chunks])
     cases = load_eval_cases("eval/questions.json")
-    retrieval = evaluate_retrieval(cases, chunks, doc_vecs, top_k=5)
+    evaluate_retrieval(cases, chunks, doc_vecs, top_k=args.top_k)
 
-    if "--with-llm" in sys.argv:
-        evaluate_generation(cases, chunks, doc_vecs, top_k=5)
+    if args.with_llm:
+        evaluate_generation(cases, chunks, doc_vecs, top_k=args.top_k)

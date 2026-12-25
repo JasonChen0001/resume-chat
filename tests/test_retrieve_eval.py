@@ -4,9 +4,14 @@ import numpy as np
 import pytest
 
 from resume_chat.chunk import Chunk
-from resume_chat.eval import _normalize, load_eval_cases
+from resume_chat.eval import _keyword_hit, _normalize, load_eval_cases
 from resume_chat.generate import _extract_cited_pages
-from resume_chat.retrieve import bm25_search, cosine_similarity, tokenize
+from resume_chat.retrieve import (
+    bm25_search,
+    cosine_similarity,
+    expand_query_tokens,
+    tokenize,
+)
 
 
 def test_cosine_similarity_known_angles() -> None:
@@ -124,3 +129,16 @@ def test_extract_cited_pages_parses_bilingual_citations() -> None:
     assert (
         _extract_cited_pages("This information is not mentioned in the resume.") == []
     )
+
+
+def test_expand_query_tokens_adds_synonyms_without_duplicates() -> None:
+    assert expand_query_tokens(["證照"]) == ["證照", "資格認證"]
+    assert expand_query_tokens(["證照", "資格認證"]) == ["證照", "資格認證"]
+    assert expand_query_tokens(["python"]) == ["python"]
+
+
+def test_keyword_hit_supports_exact_and_alias_match() -> None:
+    assert _keyword_hit("創立", "Jason 創立了漫豚豚冰坊 [第 1 頁]。")
+    assert _keyword_hit("創立", "漫豚豚冰坊的創辦人為 Jason [第 1 頁]。")
+    assert not _keyword_hit("創立", "Jason 是漫豚豚的營運長 [第 1 頁]。")
+    assert not _keyword_hit("OCPJP", "漫豚豚冰坊的創辦人為 Jason [第 1 頁]。")
