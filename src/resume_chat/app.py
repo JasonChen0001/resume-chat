@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -102,8 +103,17 @@ PROJECT_VIDEOS: dict[str, tuple[tuple[str, str], ...]] = {
 }
 
 
-@st.cache_resource(show_spinner="Loading resume & semantic index...")
-def load_knowledge_base() -> tuple[list[Chunk], np.ndarray]:
+def escape_markdown_tildes(text: str) -> str:
+    return text.replace("~", "\\~")
+
+
+def _resume_fingerprint(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@st.cache_resource(max_entries=1, show_spinner="Loading resume & semantic index...")
+def load_knowledge_base(resume_sha256: str) -> tuple[list[Chunk], np.ndarray]:
+    _ = resume_sha256
     pages = load_pdf(str(RESUME_PATH))
     chunks = chunk_pages(pages)
     doc_vecs = embed_texts([c.text for c in chunks])
@@ -174,14 +184,16 @@ def render_assistant_details(msg: dict[str, object], lang: str) -> None:
                         page=item["page"],
                         score=item["score"],
                     )
-                    st.markdown(f"{header}\n\n{item['text']}")
+                    st.markdown(
+                        f"{header}\n\n{escape_markdown_tildes(str(item['text']))}"
+                    )
                     st.divider()
 
 
 def main() -> None:
     st.set_page_config(page_title="Jason Chen Resume Q&A RAG", layout="centered")
     init_session_state()
-    chunks, doc_vecs = load_knowledge_base()
+    chunks, doc_vecs = load_knowledge_base(_resume_fingerprint(RESUME_PATH))
     lang, selected_question = render_sidebar()
     t = UI_TEXT[lang]
 
@@ -190,7 +202,7 @@ def main() -> None:
 
     for msg in st.session_state["messages"]:
         with st.chat_message(str(msg["role"])):
-            st.markdown(str(msg["content"]))
+            st.markdown(escape_markdown_tildes(str(msg["content"])))
             if msg["role"] == "assistant":
                 render_assistant_details(msg, lang)
 
@@ -212,7 +224,7 @@ def main() -> None:
     clean_q = guard.cleaned_question
     st.session_state["messages"].append({"role": "user", "content": clean_q})
     with st.chat_message("user"):
-        st.markdown(clean_q)
+        st.markdown(escape_markdown_tildes(clean_q))
 
     with st.chat_message("assistant"):
         with st.spinner(t["spinner"]):
@@ -223,7 +235,7 @@ def main() -> None:
                 st.error(t["error_msg"])
                 return
 
-        st.markdown(answer.text)
+        st.markdown(escape_markdown_tildes(answer.text))
         total_tokens = answer.input_tokens + answer.output_tokens
         meta = t["meta_fmt"].format(
             latency=answer.latency_seconds,

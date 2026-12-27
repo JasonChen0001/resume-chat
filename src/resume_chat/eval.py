@@ -11,7 +11,7 @@ from resume_chat.chunk import Chunk, chunk_pages
 from resume_chat.embed import embed_texts
 from resume_chat.generate import generate_answer
 from resume_chat.ingest import load_pdf
-from resume_chat.retrieve import hybrid_search
+from resume_chat.retrieve import SearchResult, hybrid_search
 
 DEFAULT_TOP_K = 5
 
@@ -37,6 +37,7 @@ def evaluate_retrieval(
 ) -> float:
     answerable = [c for c in cases if not c.unanswerable]
     hits = 0
+    context_hits = 0
     total = len(answerable)
     for c in answerable:
         results = hybrid_search(c.question, chunks, doc_vecs, top_k=top_k)
@@ -48,16 +49,26 @@ def evaluate_retrieval(
                 f"MISS Q{c.id}: {c.question} | expected={c.expected_pages}, "
                 f"got={sorted(hit_pages)}",
             )
+        missing = missing_context_keywords(c, results)
+        if missing:
+            print(f"CONTEXT_MISS Q{c.id}: {c.question} | missing={missing}")
+        else:
+            context_hits += 1
+    print(
+        f"Context coverage@{top_k}: {context_hits}/{total} ({context_hits / total:.1%})"
+    )
     print(f"Recall@{top_k}: {hits}/{total} ({hits / total:.1%})")
     return hits / total
 
 
 def _normalize(text: str) -> str:
-    return re.sub(r"\s+", "", text).lower()
+    normalized = re.sub(r"\s+", "", text).replace("～", "~").lower()
+    return re.sub(r"(?<=\d)(?:至|到|[-–—])(?=\d)", "~", normalized)
 
 
 KEYWORD_ALIASES: dict[str, tuple[str, ...]] = {
     "創立": ("創辦人",),
+    "5~8人": ("管理6人",),
 }
 
 
@@ -95,10 +106,16 @@ def evaluate_generation(
             else:
                 print(f"HALLUCINATION Q{c.id}: {ans.text}")
         else:
-            if all(_keyword_hit(kw, ans.text) for kw in c.expected_keywords):
+            missing_keywords = [
+                kw for kw in c.expected_keywords if not _keyword_hit(kw, ans.text)
+            ]
+            if not missing_keywords:
                 kw_hits += 1
             else:
-                print(f"KW_MISS Q{c.id}: {c.question} | ans={ans.text[:80]}")
+                print(
+                    f"KW_MISS Q{c.id}: {c.question} | missing={missing_keywords}\n"
+                    f"ans={ans.text}"
+                )
             if "[第" in ans.text or "[Page" in ans.text:
                 cite_hits += 1
         time.sleep(4.5)
@@ -113,6 +130,15 @@ def evaluate_generation(
     )
     print(f"Total tokens:     {total_tokens}")
     print(f"Avg latency:      {total_latency / len(cases):.2f}s")
+
+
+def missing_context_keywords(c: EvalCase, results: list[SearchResult]) -> list[str]:
+    context = "\n".join(r.chunk.text for r in results)
+    missing: list[str] = []
+    for kw in c.expected_keywords:
+        if not _keyword_hit(kw, context):
+            missing.append(kw)
+    return missing
 
 
 if __name__ == "__main__":

@@ -109,7 +109,12 @@ def tokenize(text: str) -> list[str]:
 
 QUERY_SYNONYMS: dict[str, tuple[str, ...]] = {
     "證照": ("資格認證",),
+    "技能": ("專長", "擅長"),
+    "專案": ("作品",),
 }
+
+NEIGHBOR_WINDOW = 1
+SHORT_CHUNK_CHARS = 50
 
 
 def expand_query_tokens(tokens: list[str]) -> list[str]:
@@ -132,8 +137,12 @@ def bm25_search(
 
     corpus_tokens = [tokenize(c.text) for c in chunks]
     retriever = bm25s.BM25()
-    retriever.index(corpus_tokens)
-    indices, scores = retriever.retrieve([query_tokens], k=min(top_k, len(chunks)))
+    retriever.index(corpus_tokens, show_progress=False)
+    indices, scores = retriever.retrieve(
+        [query_tokens],
+        k=min(top_k, len(chunks)),
+        show_progress=False,
+    )
 
     results: list[SearchResult] = []
     for idx, score in zip(indices[0], scores[0]):
@@ -162,7 +171,19 @@ def hybrid_search(
             rrf_scores[cid] = rrf_scores.get(cid, 0.0) + 1.0 / (rrf_k + rank)
 
     ranked = sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)[:top_k]
-    return [SearchResult(chunk=chunk_by_id[cid], score=score) for cid, score in ranked]
+    expanded: dict[int, float] = {}
+    for cid, _ in ranked:
+        hit = chunk_by_id[cid]
+        for neighbor_id in range(cid - NEIGHBOR_WINDOW, cid + NEIGHBOR_WINDOW + 1):
+            neighbor = chunk_by_id.get(neighbor_id)
+            if neighbor is None or neighbor.source != hit.source:
+                continue
+            if neighbor.section == hit.section or len(hit.text) < SHORT_CHUNK_CHARS:
+                expanded[neighbor_id] = rrf_scores.get(neighbor_id, 0.0)
+    return [
+        SearchResult(chunk=chunk_by_id[cid], score=score)
+        for cid, score in expanded.items()
+    ]
 
 
 if __name__ == "__main__":

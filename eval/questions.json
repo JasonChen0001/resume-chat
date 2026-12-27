@@ -208,5 +208,40 @@
     "expected_pages": [],
     "expected_keywords": [],
     "unanswerable": true
+  },
+  {
+    "id": 31,
+    "question": "請摘要介紹 Jason 的工作經歷與核心強項？",
+    "expected_pages": [1, 2, 3, 4],
+    "expected_keywords": ["漫豚豚", "大聯大", "岱妮蠶絲", "趣遊科技", "5~8人", "2020/7~2025/7", "Selenium", "Appium"],
+    "unanswerable": false
+  },
+  {
+    "id": 32,
+    "question": "Jason 在大聯大控股負責過哪些專案？",
+    "expected_pages": [3],
+    "expected_keywords": ["信用額度", "業務報價", "雲端遷移", "Power Automate", "團隊管理", "研發流程", "AWS"],
+    "unanswerable": false
+  },
+  {
+    "id": 33,
+    "question": "Jason 擅長的技術與工具是什麼？",
+    "expected_pages": [5],
+    "expected_keywords": ["Python", "Java", "T-SQL", "Scrum", "Power Automate"],
+    "unanswerable": false
+  },
+  {
+    "id": 34,
+    "question": "有哪些技能",
+    "expected_pages": [5],
+    "expected_keywords": ["Python", "Java", "T-SQL", "Scrum", "Power Automate"],
+    "unanswerable": false
+  },
+  {
+    "id": 35,
+    "question": "Jason 有哪些 AI 專案或實作經驗？",
+    "expected_pages": [8],
+    "expected_keywords": ["每晚對帳", "營收分類", "EP01", "EP02"],
+    "unanswerable": false
   }
 ]
